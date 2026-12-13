@@ -671,29 +671,42 @@
   });
 
   // Smart pixel conversion
-  function convertPixels(imageData) {
-    const pixels = imageData.data;
+ 
+function convertPixels(imageData) {
+  const pixels = imageData.data;
 
-    for (let i = 0; i < pixels.length; i += 4) {
-      const r = pixels[i];
-      const g = pixels[i + 1];
-      const b = pixels[i + 2];
+  for (let i = 0; i < pixels.length; i += 4) {
 
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      const chroma = max - min;
+    const r = pixels[i];
+    const g = pixels[i + 1];
+    const b = pixels[i + 2];
 
-      // Keep clearly coloured pixels unchanged.
-      // Transform neutral white, grey and black pixels.
-      if (chroma <= 22) {
-        pixels[i] = 255 - r;
-        pixels[i + 1] = 255 - g;
-        pixels[i + 2] = 255 - b;
-      }
+    // Calculate colour saturation
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const chroma = max - min;
+
+    // Calculate brightness
+    const brightness =
+      0.299 * r +
+      0.587 * g +
+      0.114 * b;
+
+    // Convert neutral colours into clean grayscale
+    if (chroma <= 45) {
+
+      const inverted = 255 - brightness;
+
+      pixels[i] = inverted;
+      pixels[i + 1] = inverted;
+      pixels[i + 2] = inverted;
+
     }
-
-    return imageData;
   }
+
+  return imageData;
+}
+
 
   function updateProgress(done, total, message) {
     const percent = Math.round((done / total) * 100);

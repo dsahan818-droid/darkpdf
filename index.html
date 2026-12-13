@@ -1,0 +1,892 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10111a">
+  <title>PDF Dark Mode Converter</title>
+
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- PDF-Lib -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #10111a;
+      --panel: #191b27;
+      --panel2: #202232;
+      --purple: #9270ff;
+      --purple-light: #b29aff;
+      --text: #f5f3ff;
+      --muted: #a6a5b7;
+      --border: #343448;
+      --green: #65d6a0;
+      --red: #ff8585;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 0%, #292044 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, Arial, sans-serif;
+      padding: 25px 16px 50px;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 65px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 19px;
+      font-weight: 750;
+    }
+
+    .logo {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #9875ff, #7046dd);
+      font-size: 23px;
+    }
+
+    .free {
+      font-size: 12px;
+      color: var(--green);
+      border: 1px solid #39775d;
+      padding: 7px 13px;
+      border-radius: 30px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .tag {
+      display: inline-block;
+      color: var(--purple-light);
+      background: #29213f;
+      padding: 8px 15px;
+      border-radius: 30px;
+      font-size: 12px;
+      margin-bottom: 19px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 53px);
+      line-height: 1.13;
+      letter-spacing: -2px;
+      margin-bottom: 17px;
+    }
+
+    h1 span {
+      color: var(--purple-light);
+    }
+
+    .subtitle {
+      max-width: 570px;
+      margin: auto;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .workspace {
+      max-width: 690px;
+      margin: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 23px;
+      padding: 25px;
+      box-shadow: 0 25px 80px #0005;
+    }
+
+    .upload {
+      min-height: 220px;
+      border: 2px dashed #55516d;
+      border-radius: 17px;
+      background: #20202e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 13px;
+      text-align: center;
+      cursor: pointer;
+      transition: .2s;
+      padding: 25px;
+    }
+
+    .upload:hover, .upload.dragover {
+      border-color: var(--purple);
+      background: #29233a;
+    }
+
+    .upload-icon {
+      font-size: 48px;
+    }
+
+    .upload h2 {
+      font-size: 18px;
+    }
+
+    .upload p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .choose-btn, .action-btn {
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #9c7aff, #7049df);
+      color: white;
+      padding: 12px 23px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .choose-btn:hover, .action-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .file-info {
+      display: none;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 17px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-name {
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .file-size {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
+    .remove-btn {
+      color: var(--red);
+      border: 0;
+      background: none;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .settings {
+      margin-top: 25px;
+    }
+
+    .setting-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .mode {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 15px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .mode-icon {
+      font-size: 23px;
+    }
+
+    .mode strong {
+      font-size: 13px;
+    }
+
+    .mode p {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .mode-badge {
+      margin-left: auto;
+      color: var(--green);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .convert-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px;
+      font-size: 15px;
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .progress-area {
+      display: none;
+      margin-top: 22px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 20px;
+      background: #333348;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #8662f2, #c1a9ff);
+      transition: width .2s;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .preview-section {
+      display: none;
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 1px solid var(--border);
+    }
+
+    .preview-section h3 {
+      font-size: 15px;
+      margin-bottom: 15px;
+    }
+
+    .preview-box {
+      background: #090a10;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+      max-height: 550px;
+      text-align: center;
+      padding: 12px;
+    }
+
+    #previewCanvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: auto;
+    }
+
+    .download-btn {
+      width: 100%;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #249f79, #187f60);
+    }
+
+    .error {
+      display: none;
+      color: #ff9999;
+      background: #44252b;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-top: 15px;
+      line-height: 1.6;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+      margin-top: 45px;
+    }
+
+    .feature {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 19px 13px;
+      text-align: center;
+    }
+
+    .feature-icon {
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .feature h3 {
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .feature p {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    footer {
+      margin-top: 50px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 2;
+    }
+
+    @media(max-width: 550px) {
+      body {
+        padding: 20px 12px 35px;
+      }
+
+      header {
+        margin-bottom: 48px;
+      }
+
+      .workspace {
+        padding: 15px;
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .mode {
+        align-items: flex-start;
+      }
+
+      .mode-badge {
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="brand">
+      <div class="logo">📄</div>
+      <span>PDF Dark Mode</span>
+    </div>
+    <div class="free">✦ Free tool</div>
+  </header>
+
+  <section class="hero">
+    <div class="tag">✦ SMART PDF CONVERTER</div>
+
+    <h1>Give your PDFs<br>
+      <span>a darker side.</span>
+    </h1>
+
+    <p class="subtitle">
+      Convert bright PDF documents into a comfortable dark theme.
+      Keep colourful content wherever possible.
+    </p>
+  </section>
+
+  <main class="workspace">
+
+    <label class="upload" id="dropArea" for="fileInput">
+      <div class="upload-icon">☁️</div>
+      <h2>Drop your PDF here</h2>
+      <p>or choose a file from your device</p>
+      <span class="choose-btn">Choose PDF</span>
+      <p>PDF files only</p>
+    </label>
+
+    <input type="file" id="fileInput" accept=".pdf,application/pdf">
+
+    <div class="file-info" id="fileInfo">
+      <div>
+        <div class="file-name" id="fileName"></div>
+        <div class="file-size" id="fileSize"></div>
+      </div>
+      <button class="remove-btn" id="removeBtn" aria-label="Remove file">×</button>
+    </div>
+
+    <div class="settings">
+      <div class="setting-title">CONVERSION MODE</div>
+
+      <div class="mode">
+        <div class="mode-icon">🌙</div>
+        <div>
+          <strong>Smart Dark Mode</strong>
+          <p>
+            Invert neutral light and dark pixels.
+            Preserve strongly coloured pixels.
+          </p>
+        </div>
+        <div class="mode-badge">ACTIVE ✓</div>
+      </div>
+    </div>
+
+    <button class="choose-btn convert-btn" id="convertBtn" disabled>
+      ✨ Convert to Dark PDF
+    </button>
+
+    <div class="progress-area" id="progressArea">
+      <div class="progress-label">
+        <span id="progressText">Preparing...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="status" id="statusText">
+        Please wait...
+      </div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+
+    <section class="preview-section" id="previewSection">
+      <h3>✓ Your dark PDF is ready!</h3>
+
+      <div class="preview-box">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+
+      <button class="action-btn download-btn" id="downloadBtn">
+        ⬇ Download Dark PDF
+      </button>
+    </section>
+
+  </main>
+
+  <section class="features">
+
+    <div class="feature">
+      <div class="feature-icon">🎨</div>
+      <h3>Smart Colours</h3>
+      <p>Preserves strongly coloured content where possible.</p>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">⚡</div>
+      <h3>Fast Processing</h3>
+      <p>Converts documents directly in your browser.</p>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">🔒</div>
+      <h3>Private</h3>
+      <p>Your PDF is not sent to our server.</p>
+    </div>
+
+  </section>
+
+  <footer>
+    <p>Made for comfortable reading. 🌙</p>
+    <p>PDF Dark Mode Converter © 2026</p>
+  </footer>
+
+</div>
+
+<script>
+  // PDF.js worker
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const fileInput = document.getElementById("fileInput");
+  const dropArea = document.getElementById("dropArea");
+  const fileInfo = document.getElementById("fileInfo");
+  const fileName = document.getElementById("fileName");
+  const fileSize = document.getElementById("fileSize");
+  const removeBtn = document.getElementById("removeBtn");
+  const convertBtn = document.getElementById("convertBtn");
+  const progressArea = document.getElementById("progressArea");
+  const progressBar = document.getElementById("progressBar");
+  const progressText = document.getElementById("progressText");
+  const progressPercent = document.getElementById("progressPercent");
+  const statusText = document.getElementById("statusText");
+  const errorBox = document.getElementById("errorBox");
+  const previewSection = document.getElementById("previewSection");
+  const previewCanvas = document.getElementById("previewCanvas");
+  const downloadBtn = document.getElementById("downloadBtn");
+
+  let selectedFile = null;
+  let convertedBytes = null;
+  let busy = false;
+
+  const MAX_FILE_SIZE = 100 * 1024 * 1024;
+  const RENDER_SCALE = 1.5;
+
+  function formatSize(bytes) {
+    if (bytes < 1024 * 1024) {
+      return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
+  }
+
+  function hideError() {
+    errorBox.style.display = "none";
+  }
+
+  function resetResult() {
+    convertedBytes = null;
+    previewSection.style.display = "none";
+    progressArea.style.display = "none";
+    progressBar.style.width = "0%";
+  }
+
+  function setFile(file) {
+    hideError();
+    resetResult();
+
+    if (!file) return;
+
+    const isPdf = file.type === "application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
+
+    if (!isPdf) {
+      showError("Please select a valid PDF file.");
+      return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      showError("This file is larger than 100 MB. Please select a smaller PDF.");
+      return;
+    }
+
+    if (file.size === 0) {
+      showError("The selected PDF is empty.");
+      return;
+    }
+
+    selectedFile = file;
+
+    fileName.textContent = "📄 " + file.name;
+    fileSize.textContent = formatSize(file.size);
+
+    fileInfo.style.display = "flex";
+    convertBtn.disabled = false;
+  }
+
+  fileInput.addEventListener("change", function() {
+    if (fileInput.files.length) {
+      setFile(fileInput.files[0]);
+    }
+
+    fileInput.value = "";
+  });
+
+  removeBtn.addEventListener("click", function() {
+    if (busy) return;
+
+    selectedFile = null;
+    fileInfo.style.display = "none";
+    convertBtn.disabled = true;
+    hideError();
+    resetResult();
+  });
+
+  // Drag and drop
+  ["dragenter", "dragover"].forEach(eventName => {
+    dropArea.addEventListener(eventName, event => {
+      event.preventDefault();
+      dropArea.classList.add("dragover");
+    });
+  });
+
+  ["dragleave", "drop"].forEach(eventName => {
+    dropArea.addEventListener(eventName, event => {
+      event.preventDefault();
+      dropArea.classList.remove("dragover");
+    });
+  });
+
+  dropArea.addEventListener("drop", event => {
+    if (busy) return;
+
+    const file = event.dataTransfer.files[0];
+
+    if (file) setFile(file);
+  });
+
+  // Smart pixel conversion
+  function convertPixels(imageData) {
+    const pixels = imageData.data;
+
+    for (let i = 0; i < pixels.length; i += 4) {
+      const r = pixels[i];
+      const g = pixels[i + 1];
+      const b = pixels[i + 2];
+
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const chroma = max - min;
+
+      // Keep clearly coloured pixels unchanged.
+      // Transform neutral white, grey and black pixels.
+      if (chroma <= 22) {
+        pixels[i] = 255 - r;
+        pixels[i + 1] = 255 - g;
+        pixels[i + 2] = 255 - b;
+      }
+    }
+
+    return imageData;
+  }
+
+  function updateProgress(done, total, message) {
+    const percent = Math.round((done / total) * 100);
+
+    progressBar.style.width = percent + "%";
+    progressPercent.textContent = percent + "%";
+    progressText.textContent = "Page " + done + " of " + total;
+    statusText.textContent = message;
+  }
+
+  async function convertPDF() {
+    if (!selectedFile || busy) return;
+
+    busy = true;
+    convertBtn.disabled = true;
+    removeBtn.disabled = true;
+
+    hideError();
+    resetResult();
+
+    progressArea.style.display = "block";
+    progressText.textContent = "Preparing PDF...";
+    statusText.textContent = "Reading your document...";
+
+    let canvas = document.createElement("canvas");
+    let context = canvas.getContext("2d", {
+      willReadFrequently: true
+    });
+
+    let newPdf = null;
+
+    try {
+      const inputBytes = await selectedFile.arrayBuffer();
+
+      const sourcePdf = await pdfjsLib.getDocument({
+        data: new Uint8Array(inputBytes)
+      }).promise;
+
+      const { PDFDocument } = PDFLib;
+      newPdf = await PDFDocument.create();
+
+      const totalPages = sourcePdf.numPages;
+
+      for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
+
+        const page = await sourcePdf.getPage(pageNumber);
+
+        const viewport = page.getViewport({
+          scale: RENDER_SCALE
+        });
+
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+
+        // Render original PDF page
+        await page.render({
+          canvasContext: context,
+          viewport: viewport
+        }).promise;
+
+        // Read and transform page pixels
+        const imageData = context.getImageData(
+          0, 0, canvas.width, canvas.height
+        );
+
+        convertPixels(imageData);
+
+        context.putImageData(imageData, 0, 0);
+
+        // Encode transformed page as PNG
+        const pngBlob = await new Promise((resolve, reject) => {
+          canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error("Could not create page image."));
+          }, "image/png");
+        });
+
+        const pngBytes = await pngBlob.arrayBuffer();
+        const embeddedImage = await newPdf.embedPng(pngBytes);
+
+        // PDF dimensions are measured in points.
+        const pageWidth = viewport.width / RENDER_SCALE;
+        const pageHeight = viewport.height / RENDER_SCALE;
+
+        const newPage = newPdf.addPage([
+          pageWidth,
+          pageHeight
+        ]);
+
+        newPage.drawImage(embeddedImage, {
+          x: 0,
+          y: 0,
+          width: pageWidth,
+          height: pageHeight
+        });
+
+        // Preview first converted page
+        if (pageNumber === 1) {
+          previewCanvas.width = canvas.width;
+          previewCanvas.height = canvas.height;
+
+          const previewContext = previewCanvas.getContext("2d");
+          previewContext.drawImage(canvas, 0, 0);
+        }
+
+        updateProgress(
+          pageNumber,
+          totalPages,
+          "Converting page " + pageNumber + "..."
+        );
+
+        page.cleanup();
+      }
+
+      statusText.textContent = "Creating downloadable PDF...";
+
+      convertedBytes = await newPdf.save();
+
+      progressBar.style.width = "100%";
+      progressPercent.textContent = "100%";
+      progressText.textContent = "Completed!";
+      statusText.textContent =
+        totalPages + " page(s) converted successfully.";
+
+      previewSection.style.display = "block";
+
+      downloadBtn.disabled = false;
+
+      previewSection.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      let message = "Something went wrong while converting the PDF.";
+
+      if (error.name === "PasswordException") {
+        message = "This PDF is password-protected. Please use an unlocked PDF.";
+      } else if (
+        error.name === "InvalidPDFException" ||
+        error.name === "MissingPDFException"
+      ) {
+        message = "The PDF is damaged or cannot be opened.";
+      } else if (
+        error.name === "SecurityError" ||
+        error.name === "NotReadableError"
+      ) {
+        message = "Your browser could not process this document.";
+      }
+
+      showError(message + " Please try another PDF or a smaller file.");
+      statusText.textContent = "Conversion failed.";
+
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+      canvas = null;
+      context = null;
+
+      busy = false;
+      convertBtn.disabled = !selectedFile;
+      removeBtn.disabled = false;
+    }
+  }
+
+  convertBtn.addEventListener("click", convertPDF);
+
+  // Download converted PDF
+  downloadBtn.addEventListener("click", function() {
+    if (!convertedBytes) return;
+
+    const blob = new Blob([convertedBytes], {
+      type: "application/pdf"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const originalName = selectedFile.name.replace(/\.pdf$/i, "");
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = originalName + "-dark.pdf";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
+
+</script>
+
+</body>
+</html>
